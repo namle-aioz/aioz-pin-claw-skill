@@ -18,21 +18,54 @@ if [ -z "$JWT_TOKEN" ] || [ -z "$KEY_NAME" ]; then
     exit 1
 fi
 
-# Build query string
-ADMIN_PARAM="admin=$ADMIN"
-PIN_LIST_PARAM="pinList=$PIN_LIST"
-NFT_LIST_PARAM="nftList=$NFT_LIST"
-UNPIN_PARAM="unpin=$UNPIN"
-PIN_BY_HASH_PARAM="pinByHash=$PIN_BY_HASH"
-PIN_FILE_TO_IPFS_PARAM="pinFileToIPFS=$PIN_FILE_TO_IPFS"
-UNPIN_NFT_PARAM="unpinNFT=$UNPIN_NFT"
-PIN_NFT_TO_IPFS_PARAM="pinNFTToIPFS=$PIN_NFT_TO_IPFS"
+# Normalize bool input to true/false so JSON payload stays valid.
+to_bool() {
+    case "${1,,}" in
+        true|1|yes|y) echo "true" ;;
+        *) echo "false" ;;
+    esac
+}
 
-QUERY_STRING="$ADMIN_PARAM&$PIN_LIST_PARAM&$NFT_LIST_PARAM&$UNPIN_PARAM&$PIN_BY_HASH_PARAM&$PIN_FILE_TO_IPFS_PARAM&$UNPIN_NFT_PARAM&$PIN_NFT_TO_IPFS_PARAM"
+ADMIN="$(to_bool "$ADMIN")"
+PIN_LIST="$(to_bool "$PIN_LIST")"
+NFT_LIST="$(to_bool "$NFT_LIST")"
+UNPIN="$(to_bool "$UNPIN")"
+PIN_BY_HASH="$(to_bool "$PIN_BY_HASH")"
+PIN_FILE_TO_IPFS="$(to_bool "$PIN_FILE_TO_IPFS")"
+UNPIN_NFT="$(to_bool "$UNPIN_NFT")"
+PIN_NFT_TO_IPFS="$(to_bool "$PIN_NFT_TO_IPFS")"
+
+REQUEST_URL="https://api.aiozpin.network/api/apiKeys/"
+REQUEST_BODY=$(cat <<EOF
+{
+  "name": "$KEY_NAME",
+  "scopes": {
+    "admin": $ADMIN,
+    "data": {
+      "pin_list": $PIN_LIST,
+      "nft_list": $NFT_LIST
+    },
+    "pinning": {
+      "unpin": $UNPIN,
+      "pin_by_hash": $PIN_BY_HASH,
+      "pin_file_to_ipfs": $PIN_FILE_TO_IPFS
+    },
+    "pin_nft": {
+      "unpin_nft": $UNPIN_NFT,
+      "pin_nft_to_ipfs": $PIN_NFT_TO_IPFS
+    }
+  }
+}
+EOF
+)
+
+# Print request URL before calling API
+echo "Request URL: $REQUEST_URL"
 
 # Send request to generate API key
-RESPONSE=$(curl -s -X POST "https://api.aiozpin.network/api/apikeys/create?keyName=$KEY_NAME&$QUERY_STRING" \
+RESPONSE=$(curl -s --location --request POST "$REQUEST_URL" \
   -H "Authorization: Bearer $JWT_TOKEN" \
-  -H "Content-Type: application/json")
+  -H "Content-Type: application/json" \
+  --data-raw "$REQUEST_BODY")
 
 echo "$RESPONSE" | jq . || echo "$RESPONSE"

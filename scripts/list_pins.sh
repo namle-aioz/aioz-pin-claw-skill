@@ -17,11 +17,14 @@ fi
 
 # Build query string
 QUERY_STRING="offset=$OFFSET&limit=$LIMIT&pinned=$PINNED&sortBy=$SORT_BY&sortOrder=$SORT_ORDER"
+REQUEST_URL="https://api.aiozpin.network/api/pinning/pins/?$QUERY_STRING"
+
+# Print request URL before calling API
+echo "Request URL: $REQUEST_URL"
 
 # Send request to list pins
-RESPONSE=$(curl -s -X GET "https://api.aiozpin.network/api/files/list?$QUERY_STRING" \
-  -H "pinning-api-key: $PINNING_API_KEY" \
-  -H "pinning-secret-key: $PINNING_SECRET_KEY" \
-  -H "Content-Type: application/json")
+RESPONSE=$(curl -s --location --request GET "$REQUEST_URL" \
+  -H "pinning_api_key: $PINNING_API_KEY" \
+  -H "pinning_secret_key: $PINNING_SECRET_KEY")
 
 echo "$RESPONSE" | jq . || echo "$RESPONSE"

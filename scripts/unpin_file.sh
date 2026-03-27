@@ -11,10 +11,14 @@ if [ -z "$PIN_ID" ] || [ -z "$PINNING_API_KEY" ] || [ -z "$PINNING_SECRET_KEY" ]
     exit 1
 fi
 
+REQUEST_URL="https://api.aiozpin.network/api/pinning/unpin/$PIN_ID"
+
+# Print request URL before calling API
+echo "Request URL: $REQUEST_URL"
+
 # Send request to unpin file
-RESPONSE=$(curl -s -X DELETE "https://api.aiozpin.network/api/files/unpin/$PIN_ID" \
-  -H "pinning-api-key: $PINNING_API_KEY" \
-  -H "pinning-secret-key: $PINNING_SECRET_KEY" \
-  -H "Content-Type: application/json")
+RESPONSE=$(curl -s --location --request DELETE "$REQUEST_URL" \
+  -H "pinning_api_key: $PINNING_API_KEY" \
+  -H "pinning_secret_key: $PINNING_SECRET_KEY")
 
 echo "$RESPONSE" | jq . || echo "$RESPONSE"

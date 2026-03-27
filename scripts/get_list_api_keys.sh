@@ -10,7 +10,7 @@ if [ -z "$JWT_TOKEN" ]; then
 fi
 
 # Send request to get list of API keys
-RESPONSE=$(curl -s -X GET "https://api.aiozpin.network/api/apikeys" \
+RESPONSE=$(curl -s -X GET "https://api.aiozpin.network/api/apiKeys/list" \
   -H "Authorization: Bearer $JWT_TOKEN" \
   -H "Content-Type: application/json")
 

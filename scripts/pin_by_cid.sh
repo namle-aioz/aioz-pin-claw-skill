@@ -13,19 +13,35 @@ if [ -z "$CID_HASH" ] || [ -z "$PINNING_API_KEY" ] || [ -z "$PINNING_SECRET_KEY"
 fi
 
 # Build request body
-REQUEST_BODY="{\"hashToPin\": \"$CID_HASH\""
-
 if [ -n "$METADATA_NAME" ]; then
-    REQUEST_BODY="$REQUEST_BODY, \"metadataName\": \"$METADATA_NAME\""
+    REQUEST_BODY=$(cat <<EOF
+{
+  "hash_to_pin": "$CID_HASH",
+  "metadata": {
+    "name": "$METADATA_NAME"
+  }
+}
+EOF
+)
+else
+    REQUEST_BODY=$(cat <<EOF
+{
+  "hash_to_pin": "$CID_HASH"
+}
+EOF
+)
 fi
 
-REQUEST_BODY="$REQUEST_BODY}"
+REQUEST_URL="https://api.aiozpin.network/api/pinning/pinByHash"
+
+# Print request URL before calling API
+echo "Request URL: $REQUEST_URL"
 
 # Send request to pin by CID
-RESPONSE=$(curl -s -X POST "https://api.aiozpin.network/api/files/pin-by-cid" \
-  -H "pinning-api-key: $PINNING_API_KEY" \
-  -H "pinning-secret-key: $PINNING_SECRET_KEY" \
+RESPONSE=$(curl -s --location --request POST "$REQUEST_URL" \
+  -H "pinning_api_key: $PINNING_API_KEY" \
+  -H "pinning_secret_key: $PINNING_SECRET_KEY" \
   -H "Content-Type: application/json" \
-  -d "$REQUEST_BODY")
+  --data-raw "$REQUEST_BODY")
 
 echo "$RESPONSE" | jq . || echo "$RESPONSE"

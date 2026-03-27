@@ -14,11 +14,15 @@ fi
 
 # Build query string
 QUERY_STRING="offset=$OFFSET&limit=$LIMIT"
+REQUEST_URL="https://api.aiozpin.network/api/billing/thisMonthUsage/?$QUERY_STRING"
+
+# Print request URL before calling API
+echo "Request URL: $REQUEST_URL"
 
 # Send request to get monthly usage data
-RESPONSE=$(curl -s -X GET "https://api.aiozpin.network/api/usage/month?$QUERY_STRING" \
-  -H "pinning-api-key: $PINNING_API_KEY" \
-  -H "pinning-secret-key: $PINNING_SECRET_KEY" \
+RESPONSE=$(curl -s --location --request GET "$REQUEST_URL" \
+  -H "pinning_api_key: $PINNING_API_KEY" \
+  -H "pinning_secret_key: $PINNING_SECRET_KEY" \
   -H "Content-Type: application/json")
 
-echo "$RESPONSE" | jq . || echo "$RESPONSE"
+echo "$RESPONSE" | jq . 2>/dev/null || echo "$RESPONSE"

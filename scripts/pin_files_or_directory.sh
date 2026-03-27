@@ -1,41 +1,30 @@
 #!/bin/bash
-# Pin a file to IPFS from a public URL
-# Usage: ./pin_files_or_directory.sh FILE_URL PINNING_API_KEY PINNING_SECRET_KEY
+# Pin a local file to IPFS
+# Usage: ./pin_files_or_directory.sh FILE_PATH PINNING_API_KEY PINNING_SECRET_KEY
 
-FILE_URL="$1"
+FILE_PATH="$1"
 PINNING_API_KEY="$2"
 PINNING_SECRET_KEY="$3"
 
-if [ -z "$FILE_URL" ] || [ -z "$PINNING_API_KEY" ] || [ -z "$PINNING_SECRET_KEY" ]; then
-    echo "Usage: $0 FILE_URL PINNING_API_KEY PINNING_SECRET_KEY"
+if [ -z "$FILE_PATH" ] || [ -z "$PINNING_API_KEY" ] || [ -z "$PINNING_SECRET_KEY" ]; then
+    echo "Usage: $0 FILE_PATH PINNING_API_KEY PINNING_SECRET_KEY"
     exit 1
 fi
 
-# URL encode function
-urlencode() {
-    local string="${1}"
-    local strlen=${#string}
-    local encoded=""
-    local pos c o
+if [ ! -f "$FILE_PATH" ]; then
+    echo "Error: file not found: $FILE_PATH"
+    exit 1
+fi
 
-    for (( pos=0 ; pos<strlen ; pos++ )); do
-        c=${string:$pos:1}
-        case "$c" in
-            [-_.~a-zA-Z0-9] ) o="${c}" ;;
-            * ) printf -v o '%%%02x' "'$c"
-        esac
-        encoded+="${o}"
-    done
-    echo "${encoded}"
-}
+REQUEST_URL="https://api.aiozpin.network/api/pinning/"
 
-# URL encode the file URL
-ENCODED_URL=$(urlencode "$FILE_URL")
+# Print request URL before calling API
+echo "Request URL: $REQUEST_URL"
 
 # Send request to pin file
-RESPONSE=$(curl -s -X POST "https://api.aiozpin.network/api/files/pin?fileUrl=$FILE_URL" \
-  -H "pinning-api-key: $PINNING_API_KEY" \
-  -H "pinning-secret-key: $PINNING_SECRET_KEY" \
-  -H "Content-Type: application/json")
+RESPONSE=$(curl -s --location --request POST "$REQUEST_URL" \
+  -H "pinning_api_key: $PINNING_API_KEY" \
+  -H "pinning_secret_key: $PINNING_SECRET_KEY" \
+  --form "file=@$FILE_PATH")
 
 echo "$RESPONSE" | jq . || echo "$RESPONSE"
